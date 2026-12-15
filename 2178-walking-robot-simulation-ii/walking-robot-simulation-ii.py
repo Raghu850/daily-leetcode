@@ -1,43 +1,44 @@
-# Added using AI
 class Robot:
+
     def __init__(self, width: int, height: int):
-        self.x = 0
-        self.y = 0
-        self.dir = "East"
-        self.width = width
-        self.height = height
+        self.w = width
+        self.h = height
+        self.per = 2 * (width - 1 + height - 1)
+        self.p = 0
+        self.moved = False
 
     def step(self, num: int) -> None:
-        perim = 2 * (self.width - 1) + 2 * (self.height - 1)
-        num %= perim
-        if num == 0:
-            num = perim
+        self.moved = True
+        self.p = (self.p + num) % self.per
 
-        while num > 0:
-            if self.dir == "East":
-                maxX = min(self.x + num, self.width - 1)
-                rem  = num - (maxX - self.x)
-                num  = rem
-                if rem == 0: self.x = maxX
-                else:        self.x = maxX; self.dir = "North"
-            elif self.dir == "West":
-                minX = max(self.x - num, 0)
-                rem  = num - (self.x - minX)
-                num  = rem
-                if rem == 0: self.x = minX
-                else:        self.x = minX; self.dir = "South"
-            elif self.dir == "North":
-                maxY = min(self.y + num, self.height - 1)
-                rem  = num - (maxY - self.y)
-                num  = rem
-                if rem == 0: self.y = maxY
-                else:        self.y = maxY; self.dir = "West"
-            elif self.dir == "South":
-                minY = max(self.y - num, 0)
-                rem  = num - (self.y - minY)
-                num  = rem
-                if rem == 0: self.y = minY
-                else:        self.y = minY; self.dir = "East"
+    def getPos(self) -> list[int]:
+        p, w, h = self.p, self.w, self.h
+        if p <= w - 1:
+            return [p, 0]
+        p -= w - 1
+        if p <= h - 1:
+            return [w - 1, p]
+        p -= h - 1
+        if p <= w - 1:
+            return [w - 1 - p, h - 1]
+        p -= w - 1
+        return [0, h - 1 - p]
 
-    def getPos(self): return [self.x, self.y]
-    def getDir(self): return self.dir
+    def getDir(self) -> str:
+        p, w, h = self.p, self.w, self.h
+        if p == 0:
+            return "South" if self.moved else "East"
+        if p <= w - 1:
+            return "East"
+        if p <= w - 1 + h - 1:
+            return "North"
+        if p <= 2 * (w - 1) + h - 1:
+            return "West"
+        return "South"
+
+
+# Your Robot object will be instantiated and called as such:
+# obj = Robot(width, height)
+# obj.step(num)
+# param_2 = obj.getPos()
+# param_3 = obj.getDir()
